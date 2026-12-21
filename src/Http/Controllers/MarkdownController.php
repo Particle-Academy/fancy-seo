@@ -15,7 +15,12 @@ class MarkdownController
 {
     public function __construct(protected FancySeo $seo) {}
 
-    public function __invoke(string $path): Response
+    /**
+     * `/.md` matches with an empty `path`, which the router drops from the
+     * arguments, so it defaults to '' and asks the renderer for the front
+     * page, `/`.
+     */
+    public function __invoke(string $path = ''): Response
     {
         $md = $this->seo->renderMarkdown('/'.ltrim($path, '/'));
         abort_if($md === null, 404);
