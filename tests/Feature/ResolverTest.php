@@ -64,6 +64,30 @@ it('strips query strings + trailing slash from the canonical', function () {
     expect($data->canonical)->toBe('https://example.test/packages/react-fancy');
 });
 
+it('takes one JSON-LD node without a list, in for() and in defaults()', function () {
+    $site = JsonLd::website('Example', 'https://example.test/');
+    $crumbs = JsonLd::breadcrumbList([['name' => 'Home', 'url' => '/']]);
+
+    seo()->defaults(['jsonLd' => $site]);
+    $baseline = seo()->forRequest(Request::create('https://example.test/'));
+
+    seo()->for(['jsonLd' => $crumbs]);
+    $page = seo()->forRequest(Request::create('https://example.test/x'));
+
+    // One node is one node: not one entry per member.
+    expect($baseline->jsonLd)->toBe([$site])
+        ->and($page->jsonLd)->toBe([$site, $crumbs]);
+});
+
+it('still reads a keyed array of nodes as a list', function () {
+    $site = JsonLd::website('Example', 'https://example.test/');
+    $crumbs = JsonLd::breadcrumbList([['name' => 'Home', 'url' => '/']]);
+
+    seo()->for(['jsonLd' => ['site' => $site, 'crumbs' => $crumbs]]);
+
+    expect(seo()->forRequest(Request::create('https://example.test/'))->jsonLd)->toBe([$site, $crumbs]);
+});
+
 it('keeps absolute image URLs untouched', function () {
     seo()->for(['image' => 'https://cdn.test/card.png']);
     $data = seo()->forRequest(Request::create('https://example.test/'));

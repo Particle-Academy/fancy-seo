@@ -183,7 +183,7 @@ class FancySeo
             siteName: $siteName,
             locale: (string) ($data['locale'] ?? 'en_US'),
             robots: $robots,
-            jsonLd: array_values((array) ($data['jsonLd'] ?? [])),
+            jsonLd: self::nodeList($data['jsonLd'] ?? null),
             keywords: array_values((array) ($data['keywords'] ?? [])),
             twitterSite: $data['twitterSite'] ?? null,
             themeColor: $data['themeColor'] ?? null,
@@ -269,10 +269,35 @@ class FancySeo
     {
         // jsonLd accumulates (baseline + per-page); everything else overrides.
         if (isset($partial['jsonLd'])) {
-            $partial['jsonLd'] = [...(array) ($base['jsonLd'] ?? []), ...(array) $partial['jsonLd']];
+            $partial['jsonLd'] = [...self::nodeList($base['jsonLd'] ?? null), ...self::nodeList($partial['jsonLd'])];
         }
 
         return array_replace($base, $partial);
+    }
+
+    /**
+     * JSON-LD as a list of nodes. One node may be given without a list: an
+     * array with a JSON-LD keyword key (`@context`, `@type`, `@graph`, ...) or
+     * an object is one node, where `(array)` on it would spread its members
+     * into separate "nodes". Any other array is a list, keyed or not.
+     *
+     * @return list<mixed>
+     */
+    protected static function nodeList(mixed $jsonLd): array
+    {
+        if ($jsonLd === null) {
+            return [];
+        }
+        if (! is_array($jsonLd)) {
+            return [$jsonLd];
+        }
+        foreach (array_keys($jsonLd) as $key) {
+            if (is_string($key) && str_starts_with($key, '@')) {
+                return [$jsonLd];
+            }
+        }
+
+        return array_values($jsonLd);
     }
 
     protected function canonical(Request $request, string $base): string

@@ -21,6 +21,7 @@ upgrading.
 
 ### Fixed
 
+- **One JSON-LD node can be given without a list.** `defaults(['jsonLd' => JsonLd::website(...)])` or `for(['jsonLd' => $node])` spread the node's members into separate entries, so the head printed one `<script type="application/ld+json">` per member (`"https://schema.org"`, `"WebSite"`, ...) and no usable node. A bare node (an array with a JSON-LD `@` key such as `@type`, or an object) is now one node; any other array is still read as a list of nodes, keyed or not. **Output changes** for anyone who passed a bare node: the head now prints that node as one script instead of several broken ones. Lists (`'jsonLd' => [$a, $b]`) are unchanged. Consumer action: none.
 - **`fancy-seo:validate --format=junit` writes well-formed XML.** `"` was not escaped in the `name` and `message` attributes, and the duplicate-title finding quotes the title, so any site with a duplicate title got a report a CI could not parse. `"` is now `&quot;`. Output changes only for findings that contain `"`. Consumer action: none.
 
 ## [0.7.0] - 2026-11-20
