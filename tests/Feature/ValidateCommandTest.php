@@ -48,3 +48,17 @@ it('skips noindex routes entirely (no false-positive defects)', function () {
 
     expect(Artisan::output())->toContain('"errors": 2'); // only the two indexable dupes
 });
+
+it('writes well-formed junit when a message carries quotes', function () {
+    // The duplicate-title message quotes the title, so every attribute it lands
+    // in must escape `"` or the report is not XML and CI cannot read it.
+    Artisan::call('fancy-seo:validate', ['--format' => 'junit']);
+    $out = trim(Artisan::output());
+
+    expect($out)->toContain('message="Duplicate &lt;title&gt; &quot;Identical Title&quot; shared by 2 routes"');
+
+    $xml = simplexml_load_string($out);
+    expect($xml)->not->toBeFalse()
+        ->and((int) $xml['failures'])->toBe(2)
+        ->and((string) $xml->xpath('//failure')[0]['message'])->toBe('Duplicate <title> "Identical Title" shared by 2 routes');
+});

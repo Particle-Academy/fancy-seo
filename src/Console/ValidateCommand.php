@@ -216,11 +216,14 @@ class ValidateCommand extends Command
      */
     private function junit(array $findings): string
     {
+        // For a double-quoted attribute: `"` must be escaped too (ENT_COMPAT),
+        // or a quoted title in a message ends the attribute early.
+        $attr = static fn (string $value): string => htmlspecialchars($value, ENT_XML1 | ENT_COMPAT);
         $cases = '';
         foreach ($findings as $f) {
-            $name = htmlspecialchars($f['route'].' '.$f['message'], ENT_XML1);
+            $name = $attr($f['route'].' '.$f['message']);
             $type = $f['severity'] === 'error' ? 'failure' : 'warning';
-            $cases .= '    <testcase name="'.$name.'"><'.$type.' message="'.htmlspecialchars($f['message'], ENT_XML1).'" /></testcase>'."\n";
+            $cases .= '    <testcase name="'.$name.'"><'.$type.' message="'.$attr($f['message']).'" /></testcase>'."\n";
         }
         $failures = count(array_filter($findings, fn ($f) => $f['severity'] === 'error'));
 

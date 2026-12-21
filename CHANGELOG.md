@@ -19,6 +19,10 @@ upgrading.
 
 - **`/sitemap.xml` and `SitemapBuilder::toXml()` escape `lastmod`, `changefreq` and `priority`.** Only `loc` was escaped, so a value from a provider (often a database column) such as `</lastmod><loc>https://evil.example/</loc>` wrote its own elements into the sitemap. Output changes only for a value containing `&`, `<` or `>`, which is now printed as `&amp;`, `&lt;` or `&gt;`; ordinary dates, frequencies and priorities print exactly as before. `SitemapBuilder::urlElement()` is the one place a row is written. Consumer action: none.
 
+### Fixed
+
+- **`fancy-seo:validate --format=junit` writes well-formed XML.** `"` was not escaped in the `name` and `message` attributes, and the duplicate-title finding quotes the title, so any site with a duplicate title got a report a CI could not parse. `"` is now `&quot;`. Output changes only for findings that contain `"`. Consumer action: none.
+
 ## [0.7.0] - 2026-11-20
 
 ### Changed
