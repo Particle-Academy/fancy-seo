@@ -46,6 +46,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | llms.txt link
+    |--------------------------------------------------------------------------
+    | Whether every page's head links to /llms.txt. null (the default) links
+    | only when a route serves it: yours, or fancy-seo's once FancySeo::llms()
+    | has a builder. Set true when the file is served outside Laravel (e.g.
+    | public/llms.txt), false to never link.
+    */
+    'llms_link' => null,
+
+    /*
+    |--------------------------------------------------------------------------
     | Routes
     |--------------------------------------------------------------------------
     | Auto-register the discovery routes (sitemap.xml, robots.txt, llms.txt,

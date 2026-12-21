@@ -248,6 +248,34 @@ class FancySeo
         return $builder ? (string) $builder($this) : null;
     }
 
+    /**
+     * The URL of the site's `/llms.txt` when something serves it, for the head's
+     * alternate link; null when nothing does, so no page links to a 404.
+     *
+     * `fancy-seo.llms_link` decides when it is set (true for a file served
+     * outside Laravel, such as `public/llms.txt`). Otherwise it is served when
+     * a GET route answers `llms.txt`: the host's own, or this package's once an
+     * `llms()` builder is registered (without one, that route is a 404).
+     */
+    public function llmsTxtUrl(): ?string
+    {
+        $setting = config('fancy-seo.llms_link');
+        $served = $setting !== null ? (bool) $setting : $this->llmsTxtIsRouted();
+
+        return $served ? $this->baseUrl().'/llms.txt' : null;
+    }
+
+    protected function llmsTxtIsRouted(): bool
+    {
+        foreach (app('router')->getRoutes()->get('GET') as $route) {
+            if ($route->uri() === 'llms.txt') {
+                return $route->getName() !== 'fancy-seo.llms' || isset($this->llmsBuilders['index']);
+            }
+        }
+
+        return false;
+    }
+
     public function renderMarkdown(string $path): ?string
     {
         return $this->markdownRenderer ? $this->markdownRenderer->__invoke($path) : null;

@@ -31,6 +31,9 @@ overrides this package's server-rendered head per page via Inertia's `head-key`.
 - **Head:** put `<x-fancy-seo::head />` inside `<head>` in the root Blade
   template, before `@inertiaHead`. It renders title, description, canonical,
   robots, Open Graph, Twitter, the `llms.txt` alternate link and the JSON-LD.
+  The link appears only when something serves `/llms.txt`: a host route, or
+  fancy-seo's once `FancySeo::llms(...)` has a builder. A file served outside
+  Laravel (`public/llms.txt`) needs `'llms_link' => true` in the config.
 - **Payload layers**, in precedence order: `FancySeo::defaults([...])` ->
   `FancySeo::route('route.name', fn (array $params) => [...])` ->
   `FancySeo::resolveUsing(...)` -> `FancySeo::for([...])` (from a controller).

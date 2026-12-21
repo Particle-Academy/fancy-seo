@@ -60,8 +60,8 @@
 @endif
 
 {{-- LLM / AI discovery --}}
-@if (config('fancy-seo.routes.llms', true))
-<link rel="alternate" type="text/markdown" title="llms.txt" href="{{ app(\FancySeo\FancySeo::class)->baseUrl() }}/llms.txt">
+@if ($llmsTxtUrl = app(\FancySeo\FancySeo::class)->llmsTxtUrl())
+<link rel="alternate" type="text/markdown" title="llms.txt" href="{{ $llmsTxtUrl }}">
 @endif
 
 {{-- Structured data. A node with no JSON form (INF, NAN, invalid UTF-8) is left

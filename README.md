@@ -54,7 +54,8 @@ inside `<head>`:
 ```
 
 That renders `<title>`, description, canonical, robots, the full Open Graph +
-Twitter set, the `llms.txt` alternate link, and one `<script type="application/ld+json">`
+Twitter set, the `llms.txt` alternate link (only when something serves `/llms.txt`;
+see `llms_link` in the config), and one `<script type="application/ld+json">`
 per JSON-LD node — all from the resolved per-route payload.
 
 **2. Register defaults + per-route SEO** from a service provider:
