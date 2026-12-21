@@ -3,6 +3,7 @@
 namespace FancySeo\Http\Controllers;
 
 use FancySeo\FancySeo;
+use FancySeo\SitemapBuilder;
 use Illuminate\Http\Response;
 
 /**
@@ -37,12 +38,7 @@ class SeoController
             if ($this->isDisallowed((string) $u['loc'], $disallow)) {
                 continue;
             }
-            $xml .= '  <url>'
-                .'<loc>'.htmlspecialchars($u['loc'], ENT_XML1).'</loc>'
-                .(($u['lastmod'] ?? null) ? '<lastmod>'.$u['lastmod'].'</lastmod>' : '')
-                .'<changefreq>'.$u['changefreq'].'</changefreq>'
-                .'<priority>'.$u['priority'].'</priority>'
-                .'</url>'."\n";
+            $xml .= SitemapBuilder::urlElement($u);
         }
         $xml .= '</urlset>'."\n";
 

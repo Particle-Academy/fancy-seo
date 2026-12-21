@@ -53,14 +53,29 @@ class SitemapBuilder
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n"
             .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
         foreach ($this->urls as $u) {
-            $xml .= '  <url>'
-                .'<loc>'.htmlspecialchars($u['loc'], ENT_XML1).'</loc>'
-                .($u['lastmod'] ? '<lastmod>'.$u['lastmod'].'</lastmod>' : '')
-                .'<changefreq>'.$u['changefreq'].'</changefreq>'
-                .'<priority>'.$u['priority'].'</priority>'
-                .'</url>'."\n";
+            $xml .= self::urlElement($u);
         }
 
         return $xml.'</urlset>'."\n";
+    }
+
+    /**
+     * One `<url>` row. Every member is escaped: a provider's values can come
+     * from a database, and an unescaped lastmod like `</lastmod><loc>…` would
+     * write its own elements into the document.
+     *
+     * @param  array{loc:string,priority:string,changefreq:string,lastmod?:?string}  $u
+     */
+    public static function urlElement(array $u): string
+    {
+        $text = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_XML1);
+        $lastmod = $u['lastmod'] ?? null;
+
+        return '  <url>'
+            .'<loc>'.$text($u['loc']).'</loc>'
+            .($lastmod ? '<lastmod>'.$text($lastmod).'</lastmod>' : '')
+            .'<changefreq>'.$text($u['changefreq']).'</changefreq>'
+            .'<priority>'.$text($u['priority']).'</priority>'
+            .'</url>'."\n";
     }
 }
