@@ -50,6 +50,25 @@ it('renders og/twitter image alt + dimensions and a CSP nonce', function () {
     $html->assertSee('application/ld+json" nonce="abc123"', false);
 });
 
+it('leaves out a JSON-LD node that has no JSON form, and keeps the rest', function () {
+    app(FancySeo::class)->for([
+        'title' => 'Mixed nodes',
+        'jsonLd' => [
+            ['@context' => 'https://schema.org', '@type' => 'Inf', 'n' => INF],
+            JsonLd::website('Example', 'https://example.test/'),
+            ['@context' => 'https://schema.org', '@type' => 'Bytes', 'name' => "\xFF"],
+        ],
+    ]);
+    $data = app(FancySeo::class)->forRequest(Request::create('https://example.test/mixed'));
+
+    $html = (string) $this->blade('<x-fancy-seo::head :seo="$seo" />', ['seo' => $data]);
+
+    // No empty script tag for the two that cannot be encoded; the good one stays.
+    expect($html)->not->toMatch('#<script type="application/ld\+json"[^>]*></script>#')
+        ->and(substr_count($html, 'application/ld+json'))->toBe(1)
+        ->and($html)->toContain('"@type":"WebSite"');
+});
+
 it('renders noindex robots for a noindex page', function () {
     app(FancySeo::class)->for(['noindex' => true, 'title' => 'Admin']);
     $data = app(FancySeo::class)->forRequest(Request::create('https://example.test/admin'));

@@ -64,7 +64,11 @@
 <link rel="alternate" type="text/markdown" title="llms.txt" href="{{ app(\FancySeo\FancySeo::class)->baseUrl() }}/llms.txt">
 @endif
 
-{{-- Structured data --}}
+{{-- Structured data. A node with no JSON form (INF, NAN, invalid UTF-8) is left
+     out rather than printed as an empty script; fancy-seo:validate reports it. --}}
 @foreach ($data->jsonLd as $node)
-<script type="application/ld+json"@if ($cspNonce) nonce="{{ $cspNonce }}"@endif>{!! json_encode($node, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+@php($json = json_encode($node, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG))
+@if ($json !== false)
+<script type="application/ld+json"@if ($cspNonce) nonce="{{ $cspNonce }}"@endif>{!! $json !!}</script>
+@endif
 @endforeach
