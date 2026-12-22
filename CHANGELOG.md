@@ -15,6 +15,8 @@ upgrading.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-22
+
 ### Security
 
 - **`/sitemap.xml` and `SitemapBuilder::toXml()` escape `lastmod`, `changefreq` and `priority`.** Only `loc` was escaped, so a value from a provider (often a database column) such as `</lastmod><loc>https://evil.example/</loc>` wrote its own elements into the sitemap. Output changes only for a value containing `&`, `<` or `>`, which is now printed as `&amp;`, `&lt;` or `&gt;`; ordinary dates, frequencies and priorities print exactly as before. `SitemapBuilder::urlElement()` is the one place a row is written. Consumer action: none.
